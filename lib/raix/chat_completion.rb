@@ -179,6 +179,7 @@ module Raix
 
             # Process the final response
             content = response.dig("choices", 0, "message", "content")
+            @last_usage = response["usage"]&.with_indifferent_access
             transcript << { assistant: content } if save_response
             return raw ? response : content.strip
           end
@@ -224,6 +225,7 @@ module Raix
                        end
 
             content = response.dig("choices", 0, "message", "content")
+            @last_usage = response["usage"]&.with_indifferent_access
             transcript << { assistant: content } if save_response
             return raw ? response : content.strip
           end
@@ -231,6 +233,7 @@ module Raix
 
         response.tap do |res|
           content = res.dig("choices", 0, "message", "content")
+          @last_usage = response["usage"]&.with_indifferent_access
 
           transcript << { assistant: content } if save_response
           content = content.strip
@@ -280,6 +283,10 @@ module Raix
     # @return [Array] The transcript array.
     def transcript
       @transcript ||= []
+    end
+
+    def last_usage
+      @last_usage
     end
 
     # Dispatches a tool function call with the given function name and arguments.
